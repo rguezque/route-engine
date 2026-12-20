@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Core\Routing;
+
+/**
+ * Definición inmutable de una ruta compilada.
+ */
+final readonly class RouteDefinition
+{
+    /**
+     * @param string $method
+     * @param string $pattern
+     * @param string $regex
+     * @param array<int, string> $paramNames
+     * @param array{0: class-string, 1: string}|callable $handler
+     * @param array<int, RouteMiddlewareInterface|MiddlewareInterface|class-string> $middlewares
+     * @param int $specificity
+     */
+    public function __construct(
+        public string $method,
+        public string $pattern,
+        public string $regex,
+        public array $paramNames,
+        public mixed $handler,
+        public array $middlewares = [],
+        public int $specificity = 0,
+    ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(): array
+    {
+        return [
+            'method' => $this->method,
+            'pattern' => $this->pattern,
+            'regex' => $this->regex,
+            'paramNames' => $this->paramNames,
+            'handler' => $this->handler,
+            'middlewares' => $this->middlewares,
+            'specificity' => $this->specificity,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @return self
+     */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            method: (string) $data['method'],
+            pattern: (string) $data['pattern'],
+            regex: (string) $data['regex'],
+            paramNames: $data['paramNames'] ?? [],
+            handler: $data['handler'],
+            middlewares: $data['middlewares'] ?? [],
+            specificity: (int) ($data['specificity'] ?? 0),
+        );
+    }
+}
