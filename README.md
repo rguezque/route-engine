@@ -106,11 +106,13 @@ Las rutas del ejemplo se registran en [`routes/web.php`](routes/web.php). El rou
 ```php
 use App\Controller\UserController;
 
-$router->get('/users/{id:\d+}', [UserController::class, 'show']);
+$router->addRoute(['GET', 'POST'], '/users/{id:\d+}', [UserController::class, 'show']);
 $router->addRoute('HEAD', '/users/{id:\d+}', [UserController::class, 'show']);
 ```
 
 Registrar otra vez el mismo método y patrón de ruta normalizado lanza `Core\Exception\DuplicityException`. El método se compara sin distinguir mayúsculas y se normalizan las barras iniciales y finales; la misma ruta con otro método HTTP sí se permite.
+
+`addRoute()` también acepta una lista de métodos para registrar el mismo patrón y handler más de una vez, una vez por método. Cada método se registra por separado y debe ser único para ese patrón; los middlewares especificados se aplican a todas esas rutas.
 
 ### Grupos y subgrupos
 

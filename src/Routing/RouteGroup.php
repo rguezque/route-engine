@@ -26,13 +26,13 @@ final class RouteGroup
     /**
      * Agrega una ruta al grupo con el método, path, handler y middlewares especificados.
      * 
-     * @param string $method El método HTTP de la ruta.
+     * @param string|array<int, string> $method Método HTTP o lista de métodos HTTP.
      * @param string $path El path de la ruta.
      * @param array{0: class-string, 1: string}|callable $handler El handler de la ruta.
      * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
      * @return self El grupo de rutas actualizado.
      */
-    public function addRoute(string $method, string $path, callable|array $handler, array $middlewares = []): self
+    public function addRoute(string|array $method, string $path, callable|array $handler, array $middlewares = []): self
     {
         $fullPath = $this->normalizePath($this->prefix . '/' . ltrim($path, '/'));
         $this->router->addRoute(

@@ -115,15 +115,41 @@ final class Router
     /**
      * Registra una ruta que responde a cualquier método HTTP.
      * 
-     * @param string $method
+     * @param string|array<int, string> $method Método HTTP o lista de métodos HTTP.
      * @param string $path
      * @param array{0: class-string, 1: string}|callable $handler
      * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      * @return self
      * @throws DuplicityException Si ya se registró el mismo patrón para el mismo método HTTP.
      */
-    public function addRoute(string $method, string $path, callable|array $handler, array $middlewares = []): self
+    public function addRoute(string|array $method, string $path, callable|array $handler, array $middlewares = []): self
     {
+        if (is_array($method)) {
+            if ($method === []) {
+                throw new InvalidArgumentException('La lista de métodos HTTP no puede estar vacía.');
+            }
+
+            $methods = [];
+            foreach ($method as $httpMethod) {
+                if (!is_string($httpMethod)) {
+                    throw new InvalidArgumentException('Cada método HTTP debe ser una cadena.');
+                }
+
+                $normalizedMethod = strtoupper($httpMethod);
+                if (isset($methods[$normalizedMethod])) {
+                    throw new DuplicityException($normalizedMethod, $this->normalizePath($path));
+                }
+
+                $methods[$normalizedMethod] = true;
+            }
+
+            foreach (array_keys($methods) as $httpMethod) {
+                $this->addRoute($httpMethod, $path, $handler, $middlewares);
+            }
+
+            return $this;
+        }
+
         if (is_array($handler) && (count($handler) !== 2 || !is_string($handler[0]) || !is_string($handler[1]))) {
             throw new InvalidArgumentException('El handler MVC debe ser [ControllerClass::class, "method"].');
         }
