@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-use Core\Routing\HttpRequestHandler;
+use Core\Http\HttpRequestHandler;
 use Core\Routing\Router;
 use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequestFactory;

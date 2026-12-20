@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace Core\Http;
 
 use Core\Exception\HttpDispatchException;
 use Core\Exception\MethodNotAllowedHttpException;
 use Core\Exception\NotFoundHttpException;
-use Core\Http\Psr7Emitter;
 use Core\Routing\Router;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
