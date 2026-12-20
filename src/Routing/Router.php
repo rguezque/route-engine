@@ -20,21 +20,26 @@ final class Router
 {
     use HybridMiddlewarePipelineTrait;
 
+    /** @var RadixRouteIndex Índice de rutas. */
     private RadixRouteIndex $routeIndex;
 
     /** @var array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> */
     private array $globalMiddlewares = [];
 
+    /** @var bool Indica si las rutas se cargaron desde la caché. */
     private bool $loadedFromCache = false;
 
     /**
-     * @param string|null $cacheFile
-     * @param string|null $sourceMtimeFile
-     * @param callable(class-string): object|null $containerResolver
+     * Constructor del router.
+     * Inicializa el índice de rutas y carga la caché si está disponible y es válida.
+     * 
+     * @param string|null $cacheFile La ruta al archivo de caché de rutas.
+     * @param string|null $routeDefinitionsFile Ruta al archivo de definición de rutas cuya fecha de modificación se compara con la caché.
+     * @param callable(class-string): object|null $containerResolver La función que resuelve instancias de clases desde el contenedor.
      */
     public function __construct(
         private readonly ?string $cacheFile = null,
-        private readonly ?string $sourceMtimeFile = null,
+        private readonly ?string $routeDefinitionsFile = null,
         private readonly mixed $containerResolver = null,
     ) {
         $this->routeIndex = new RadixRouteIndex();
@@ -46,6 +51,7 @@ final class Router
 
     /**
      * Indica si las rutas se cargaron desde la caché.
+     * @psalm-assert-if-true true $this->loadedFromCache
      * @return bool
      */
     public function isLoadedFromCache(): bool
@@ -313,8 +319,8 @@ final class Router
         if ($this->cacheFile === null || !is_file($this->cacheFile)) {
             return false;
         }
-        if ($this->sourceMtimeFile !== null && is_file($this->sourceMtimeFile)) {
-            return filemtime($this->cacheFile) >= filemtime($this->sourceMtimeFile);
+        if ($this->routeDefinitionsFile !== null && is_file($this->routeDefinitionsFile)) {
+            return filemtime($this->cacheFile) >= filemtime($this->routeDefinitionsFile);
         }
         return true;
     }

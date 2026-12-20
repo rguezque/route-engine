@@ -8,8 +8,6 @@ use Laminas\Diactoros\StreamFactory;
 use Laminas\HttpHandlerRunner\Emitter\SapiEmitter;
 
 require __DIR__ . '/../vendor/autoload.php';
-// El nombre del archivo no coincide con la clase NotFoundHttpException para PSR-4.
-require_once __DIR__ . '/../src/Exception/NotFoundException.php';
 
 date_default_timezone_set('America/Mexico_City');
 
@@ -18,7 +16,7 @@ $routesFile = __DIR__ . '/../routes/web.php';
 
 $router = new Router(
     cacheFile: $cacheFile,
-    sourceMtimeFile: $routesFile,
+    routeDefinitionsFile: $routesFile,
     //containerResolver: static fn(string $class): object => $container->get($class),
 );
 

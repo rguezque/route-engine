@@ -13,9 +13,11 @@ use Psr\Http\Message\ServerRequestInterface;
 interface RouteMiddlewareInterface
 {
     /**
-     * @param ServerRequestInterface $request
-     * @param callable(ServerRequestInterface): ResponseInterface $next
-     * @return ResponseInterface
+     * Procesa la solicitud HTTP y devuelve una respuesta HTTP.
+     * 
+     * @param ServerRequestInterface $request La solicitud HTTP entrante.
+     * @param callable(ServerRequestInterface): ResponseInterface $next La función siguiente que procesa la solicitud.
+     * @return ResponseInterface La respuesta HTTP resultante.
      */
     public function process(ServerRequestInterface $request, callable $next): ResponseInterface;
 }

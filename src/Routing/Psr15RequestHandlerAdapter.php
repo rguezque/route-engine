@@ -16,14 +16,18 @@ use Psr\Http\Message\ResponseInterface;
 final class Psr15RequestHandlerAdapter implements RequestHandlerInterface
 {
     /**
-     * @param callable(ServerRequestInterface): ResponseInterface $next
+     * Constructor del adaptador que recibe el siguiente callable en la tubería.
+     * 
+     * @param callable(ServerRequestInterface): ResponseInterface $next El siguiente callable en la tubería.
      */
     public function __construct(
         private readonly mixed $next,
     ) {}
 
     /**
-     * @param ServerRequestInterface $request
+     * Maneja la solicitud entrante utilizando el siguiente callable en la tubería.
+     * 
+     * @param ServerRequestInterface $request La solicitud entrante a manejar.
      * @return ResponseInterface
      */
     public function handle(ServerRequestInterface $request): ResponseInterface

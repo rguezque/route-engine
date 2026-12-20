@@ -10,6 +10,8 @@ namespace Core\Routing;
 final readonly class RouteDefinition
 {
     /**
+     * Constructor de la definición de ruta.
+     * 
      * @param string $method
      * @param string $pattern
      * @param string $regex
@@ -29,7 +31,8 @@ final readonly class RouteDefinition
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * Convierte la definición de ruta a un array asociativo.
+     * @return array<string, mixed> El array asociativo que representa la definición de ruta.
      */
     public function toArray(): array
     {
@@ -45,8 +48,10 @@ final readonly class RouteDefinition
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @return self
+     * Crea una definición de ruta a partir de un array asociativo.
+     * 
+     * @param array<string, mixed> $data El array asociativo que representa la definición de ruta.
+     * @return self La definición de ruta creada a partir del array asociativo.
      */
     public static function fromArray(array $data): self
     {

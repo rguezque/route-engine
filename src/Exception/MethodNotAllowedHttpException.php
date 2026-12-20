@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Core\Exception;
@@ -11,9 +12,11 @@ use Throwable;
 final class MethodNotAllowedHttpException extends HttpDispatchException
 {
     /**
-     * @param array<int, string> $allowedMethods
-     * @param string $message
-     * @param Throwable|null $previous
+     * Constructor de la excepción HTTP 405 Method Not Allowed.
+     * 
+     * @param array<int, string> $allowedMethods Los métodos HTTP permitidos.
+     * @param string $message El mensaje de la excepción.
+     * @param Throwable|null $previous La excepción previa, si existe.
      */
     public function __construct(
         public readonly array $allowedMethods,

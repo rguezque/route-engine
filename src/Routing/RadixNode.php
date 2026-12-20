@@ -12,9 +12,11 @@ namespace Core\Routing;
 final class RadixNode
 {
     /**
-     * @param string $prefix
-     * @param array<int, RouteDefinition> $routes
-     * @param array<string, RadixNode> $children
+     * Constructor del nodo de un árbol de prefijos.
+     * Inicializa el nodo con un prefijo, rutas y nodos hijos opcionales.
+     * @param string $prefix El prefijo del nodo.
+     * @param array<int, RouteDefinition> $routes Las rutas asociadas al nodo.
+     * @param array<string, RadixNode> $children Los nodos hijos del nodo actual.
      */
     public function __construct(
         public string $prefix = '',
@@ -23,7 +25,8 @@ final class RadixNode
     ) {}
 
     /**
-     * @return array<string, mixed>
+     * Convierte el nodo y sus hijos a un array asociativo.
+     * @return array<string, mixed> El array asociativo que representa el nodo y sus hijos.
      */
     public function toArray(): array
     {
@@ -43,8 +46,9 @@ final class RadixNode
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @return self
+     * Crea un nodo a partir de un array asociativo que representa el nodo y sus hijos.
+     * @param array<string, mixed> $data El array asociativo que representa el nodo y sus hijos.
+     * @return self El nodo creado a partir del array asociativo.
      */
     public static function fromArray(array $data): self
     {

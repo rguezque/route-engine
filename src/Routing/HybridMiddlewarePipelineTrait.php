@@ -19,7 +19,9 @@ use RuntimeException;
 trait HybridMiddlewarePipelineTrait
 {
     /**
-     * @param RouteMiddlewareInterface|MiddlewareInterface|class-string $middleware
+     * Resuelve un middleware dado y lo convierte en un callable compatible con la tubería híbrida.
+     * 
+     * @param RouteMiddlewareInterface|MiddlewareInterface|class-string $middleware El middleware a resolver.
      * @return callable(ServerRequestInterface, callable(ServerRequestInterface): ResponseInterface): ResponseInterface
      */
     private function resolveMiddlewareCallable(object|string $middleware): callable
@@ -50,7 +52,9 @@ trait HybridMiddlewarePipelineTrait
     }
 
     /**
-     * @param RouteMiddlewareInterface|MiddlewareInterface|class-string $middleware
+     * Instancia un middleware dado, resolviendo su clase si es necesario.
+     * 
+     * @param RouteMiddlewareInterface|MiddlewareInterface|class-string $middleware El middleware a instanciar.
      * @return RouteMiddlewareInterface|MiddlewareInterface
      */
     private function instantiateMiddleware(object|string $middleware): object
@@ -79,9 +83,11 @@ trait HybridMiddlewarePipelineTrait
     }
 
     /**
-     * @param array<int, RouteMiddlewareInterface|MiddlewareInterface|class-string> $pipeline
-     * @param callable(ServerRequestInterface): ResponseInterface $coreHandler
-     * @return callable(ServerRequestInterface): ResponseInterface
+     * Construye una tubería de middleware a partir de un array de middlewares y un manejador central.
+     * 
+     * @param array<int, RouteMiddlewareInterface|MiddlewareInterface|class-string> $pipeline La lista de middlewares a incluir en la tubería.
+     * @param callable(ServerRequestInterface): ResponseInterface $coreHandler El manejador central que se ejecutará al final de la tubería.
+     * @return callable(ServerRequestInterface): ResponseInterface El callable resultante que representa la tubería completa.
      */
     private function buildMiddlewarePipeline(array $pipeline, callable $coreHandler): callable
     {

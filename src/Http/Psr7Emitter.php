@@ -14,8 +14,10 @@ final class Psr7Emitter
     private const int CHUNK_SIZE = 8192;
 
     /**
-     * @param ResponseInterface $response
-     * @param bool $withoutBody
+     * Emite la respuesta HTTP incluyendo cabeceras, línea de estado y cuerpo.
+     * 
+     * @param ResponseInterface $response La respuesta HTTP a emitir.
+     * @param bool $withoutBody Indica si se debe omitir la emisión del cuerpo de la respuesta.
      * @return void
      */
     public function emit(ResponseInterface $response, bool $withoutBody = false): void
@@ -45,6 +47,12 @@ final class Psr7Emitter
         }
     }
 
+    /**
+     * Emite la línea de estado HTTP.
+     * 
+     * @param ResponseInterface $response La respuesta HTTP de la cual emitir la línea de estado.
+     * @return void
+     */
     private function emitStatusLine(ResponseInterface $response): void
     {
         $statusCode = $response->getStatusCode();
@@ -63,6 +71,12 @@ final class Psr7Emitter
         );
     }
 
+    /**
+     * Emite las cabeceras HTTP de la respuesta.
+     * 
+     * @param ResponseInterface $response La respuesta HTTP de la cual emitir las cabeceras.
+     * @return void
+     */
     private function emitHeaders(ResponseInterface $response): void
     {
         $statusCode = $response->getStatusCode();
@@ -77,6 +91,12 @@ final class Psr7Emitter
         }
     }
 
+    /**
+     * Determina si el código de estado HTTP indica una respuesta sin cuerpo.
+     * 
+     * @param int $statusCode El código de estado HTTP.
+     * @return bool Verdadero si el código de estado indica una respuesta sin cuerpo, falso en caso contrario.
+     */
     private function isEmptyStatus(int $statusCode): bool
     {
         return in_array($statusCode, [204, 304], true);

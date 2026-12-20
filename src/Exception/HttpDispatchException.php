@@ -13,10 +13,12 @@ use Throwable;
 class HttpDispatchException extends RuntimeException
 {
     /**
-     * @param int $statusCode
-     * @param string $message
-     * @param array<string, string> $headers
-     * @param Throwable|null $previous
+     * Constructor de la excepción HTTP de despacho.
+     * 
+     * @param int $statusCode El código de estado HTTP asociado a la excepción.
+     * @param string $message El mensaje de la excepción.
+     * @param array<string, string> $headers Las cabeceras HTTP asociadas a la excepción.
+     * @param Throwable|null $previous La excepción previa, si existe.
      */
     public function __construct(
         public readonly int $statusCode,

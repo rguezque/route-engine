@@ -21,6 +21,8 @@ use Throwable;
 final class FrontController
 {
     /**
+     * Constructor del Front Controller.
+     *
      * @param Router $router
      * @param ResponseFactoryInterface $responseFactory
      * @param StreamFactoryInterface $streamFactory
@@ -36,6 +38,8 @@ final class FrontController
     ) {}
 
     /**
+     * Maneja la solicitud entrante y devuelve la respuesta correspondiente.
+     * 
      * @param ServerRequestInterface $request
      * @return ResponseInterface
      */
@@ -58,6 +62,8 @@ final class FrontController
     }
 
     /**
+     * Ejecuta el front controller, manejando la solicitud y emitiendo la respuesta.
+     * 
      * @param ServerRequestInterface $request
      * @return void
      */
@@ -70,6 +76,8 @@ final class FrontController
     }
 
     /**
+     * Genera una respuesta de error basada en la solicitud y los parámetros proporcionados.
+     *
      * @param ServerRequestInterface $request
      * @param int $statusCode
      * @param string $message

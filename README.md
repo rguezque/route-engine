@@ -58,6 +58,69 @@ agrega un usuario fijo y **no autentica** solicitudes.
   `NotFoundHttpException` representan errores HTTP; `RouteMiddlewareInterface`
   define el contrato de middleware nativo.
 
+## Uso del router sin FrontController
+
+Como alternativa a `public/index.php`, guarda este ejemplo como
+`public/direct.php`. Registra una ruta, despacha la solicitud y emite la
+respuesta sin usar `FrontController`:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+use App\Controller\ExampleController;
+use Core\Exception\HttpDispatchException;
+use Core\Http\Psr7Emitter;
+use Core\Routing\Router;
+use Laminas\Diactoros\ResponseFactory;
+use Laminas\Diactoros\ServerRequestFactory;
+use Laminas\Diactoros\StreamFactory;
+
+require __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../src/Exception/NotFoundException.php';
+
+$router = new Router();
+$router->get('/', [ExampleController::class, 'example']);
+$router->addRoute('HEAD', '/', [ExampleController::class, 'example']);
+
+$request = ServerRequestFactory::fromGlobals(
+    $_SERVER,
+    $_GET,
+    $_POST,
+    $_COOKIE,
+    $_FILES,
+);
+$responseFactory = new ResponseFactory();
+$streamFactory = new StreamFactory();
+
+try {
+    $response = $router->dispatch($request);
+} catch (HttpDispatchException $exception) {
+    $response = $responseFactory->createResponse($exception->statusCode);
+    foreach ($exception->headers as $name => $value) {
+        $response = $response->withHeader($name, $value);
+    }
+    $response = $response
+        ->withHeader('Content-Type', 'text/plain; charset=utf-8')
+        ->withBody($streamFactory->createStream($response->getReasonPhrase()));
+} catch (Throwable $exception) {
+    error_log((string) $exception);
+    $response = $responseFactory->createResponse(500)
+        ->withHeader('Content-Type', 'text/plain; charset=utf-8')
+        ->withBody($streamFactory->createStream('Internal Server Error'));
+}
+
+$response = $response->withHeader('X-Content-Type-Options', 'nosniff');
+(new Psr7Emitter())->emit($response, strtoupper($request->getMethod()) === 'HEAD');
+```
+
+Inícialo con `php -S 127.0.0.1:8000 -t public public/direct.php`. Por ejemplo,
+`GET /` responde `Hello World`, una ruta desconocida devuelve `404` y
+`POST /` devuelve `405` con la cabecera `Allow`. El ejemplo requiere la carga
+explícita de `NotFoundException.php` por su nombre de archivo actual; también
+registra el error interno sin mostrar sus detalles al cliente.
+
 ## Rutas y controladores
 
 Las rutas del ejemplo se registran en [`routes/web.php`](routes/web.php). El
@@ -167,7 +230,7 @@ php -r '
 require "vendor/autoload.php";
 $router = new \Core\Routing\Router(
     cacheFile: __DIR__ . "/var/cache/routes.cache.php",
-    sourceMtimeFile: __DIR__ . "/routes/web.php",
+    routeDefinitionsFile: __DIR__ . "/routes/web.php",
 );
 if (!$router->isLoadedFromCache()) {
     fwrite(STDERR, "No se cargó una caché válida\n");
@@ -187,13 +250,18 @@ se ejecutan al registrar el grupo y no se guardan como handlers.
 
 ### Invalidación y despliegue
 
-Con `sourceMtimeFile`, la caché se acepta si existe y su fecha de modificación
-es igual o posterior a la del archivo indicado. Solo se comprueba ese archivo:
+Con `routeDefinitionsFile`, indica la ruta al archivo que define las rutas; el
+router solo compara su fecha de modificación y no lo carga automáticamente.
+La caché se acepta si existe y su fecha de modificación es igual o posterior a
+la del archivo indicado. Solo se comprueba ese archivo:
 si las rutas dependen de otros archivos, configuración o variables de entorno,
 regenera la caché al cambiar cualquiera de ellos. Si no se configura el
 archivo fuente, o este no existe, una caché existente se considera válida.
 Evita depender únicamente de marcas de tiempo iguales o preservadas entre
 despliegues.
+
+Si usabas el argumento con nombre `sourceMtimeFile`, cámbialo a
+`routeDefinitionsFile`.
 
 Regenera la caché durante cada despliegue con la configuración del entorno y
 verifica después la carga y las rutas. Si PHP OPcache está configurado para no
