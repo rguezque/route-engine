@@ -18,6 +18,7 @@ use UnexpectedValueException;
  */
 final class Router
 {
+    /** Trait que proporciona la funcionalidad de pipeline híbrido de middlewares. */
     use HybridMiddlewarePipelineTrait;
 
     /** @var RadixRouteIndex Índice de rutas. */

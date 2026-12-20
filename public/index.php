@@ -1,5 +1,6 @@
 <?php declare(strict_types = 1);
 
+use Core\Http\HttpMethod;
 use Core\Http\HttpRequestHandler;
 use Core\Routing\Router;
 use Laminas\Diactoros\ResponseFactory;
@@ -20,7 +21,7 @@ $router = new Router(
     //containerResolver: static fn(string $class): object => $container->get($class),
 );
 
-$router->addRoute('GET', '/', [\App\Controller\ExampleController::class, 'example']);
+$router->addRoute(HttpMethod::GET, '/', [\App\Controller\ExampleController::class, 'example']);
 
 // Cargar las rutas desde el archivo de definición si no se cargaron desde la caché.
 // Si no se cargaron desde la caché, se requiere el archivo de definición de rutas y se compila la caché.
@@ -50,7 +51,7 @@ $requestHandler = new HttpRequestHandler(
 $response = $requestHandler->handle($request);
 
 // Manejar solicitudes HEAD devolviendo una respuesta sin cuerpo.
-if (strtoupper($request->getMethod()) === 'HEAD') {
+if (strtoupper($request->getMethod()) === HttpMethod::HEAD) {
     $response = $response->withBody($streamFactory->createStream(''));
 }
 

@@ -41,7 +41,7 @@ La raíz devuelve `Hello World`. El ejemplo de usuario devuelve JSON; el POST re
 
 ## Uso del router sin HttpRequestHandler
 
-Como alternativa a `public/index.php`, guarda este ejemplo como `public/direct.php`. Registra una ruta, despacha la solicitud y emite la respuesta sin usar `HttpRequestHandler`:
+`Router::dispatch()` solo despacha la solicitud: devuelve una respuesta PSR-7 si encuentra una ruta y lanza excepciones si hay un error. No convierte esas excepciones en respuestas ni emite la respuesta. `HttpRequestHandler` se encarga de ambas cosas (incluidas las respuestas de error y `X-Content-Type-Options`); si no lo usas, tu punto de entrada debe implementarlas. Por ejemplo, guarda lo siguiente como `public/direct.php`:
 
 ```php
 <?php
@@ -57,7 +57,8 @@ use Laminas\Diactoros\ServerRequestFactory;
 use Laminas\Diactoros\StreamFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
-require_once __DIR__ . '/../src/Exception/NotFoundException.php';
+// El nombre de este archivo no coincide con el de la clase PSR-4.
+require __DIR__ . '/../src/Exception/NotFoundException.php';
 
 $router = new Router();
 $router->get('/', [ExampleController::class, 'example']);
@@ -94,11 +95,13 @@ $response = $response->withHeader('X-Content-Type-Options', 'nosniff');
 (new Psr7Emitter())->emit($response, strtoupper($request->getMethod()) === 'HEAD');
 ```
 
-Inícialo con `php -S 127.0.0.1:8000 -t public public/direct.php`. Por ejemplo, `GET /` responde `Hello World`, una ruta desconocida devuelve `404` y `POST /` devuelve `405` con la cabecera `Allow`. El ejemplo requiere la carga explícita de `NotFoundException.php` por su nombre de archivo actual; también registra el error interno sin mostrar sus detalles al cliente.
+Inícialo con `php -S 127.0.0.1:8000 -t public public/direct.php`. `GET /` responde `Hello World`, una ruta desconocida devuelve `404` y `POST /` devuelve `405` con la cabecera `Allow`. La carga explícita de `NotFoundException.php` es necesaria porque la clase `NotFoundHttpException` está en un archivo con otro nombre y no se resuelve con el autoloader PSR-4 del proyecto.
+
+Este ejemplo devuelve errores de texto plano, a diferencia de `HttpRequestHandler`, que negocia JSON o HTML según `Accept` y la ruta. El `catch (HttpDispatchException)` conserva el código de estado y cabeceras como `Allow`; el `catch (Throwable)` registra el detalle en el log y responde `500` sin exponerlo. Adapta el formato y el registro a tu aplicación. `Psr7Emitter` envía las cabeceras y el cuerpo, y omite el cuerpo para `HEAD` cuando se le pasa `true`; no sustituye la conversión de excepciones. En producción, el servidor web debe dirigir las peticiones a este punto de entrada y no exponer archivos internos.
 
 ## Rutas y controladores
 
-Las rutas del ejemplo se registran en [`routes/web.php`](routes/web.php). El router dispone de `get()`, `post()` y `addRoute()` para otros métodos; en un grupo se usan `get()`, `post()` y `add()`.
+Las rutas del ejemplo se registran en [`routes/web.php`](routes/web.php). El router dispone de `get()`, `post()` y `addRoute()` para otros métodos; en un grupo se usan `get()`, `post()` y `addRoute()`.
 
 ```php
 use App\Controller\UserController;
@@ -106,6 +109,29 @@ use App\Controller\UserController;
 $router->get('/users/{id:\d+}', [UserController::class, 'show']);
 $router->addRoute('HEAD', '/users/{id:\d+}', [UserController::class, 'show']);
 ```
+
+### Grupos y subgrupos
+
+Usa `$router->group($prefijo, $callback, $middlewares)` para registrar varias rutas con un prefijo común y middleware compartido. El callback recibe un `RouteGroup`; dentro de él se pueden declarar rutas con `get()`, `post()` o `addRoute()`, y crear subgrupos con `group()`. Los prefijos se concatenan y normalizan, por lo que las barras iniciales y finales son opcionales:
+
+```php
+use App\Controller\ExampleController;
+use App\Controller\UserController;
+use App\Middleware\AuthMiddleware;
+use Core\Routing\RouteGroup;
+
+$router->group('/api/v1', static function (RouteGroup $api): void {
+    $api->post('/users', [UserController::class, 'store']);
+
+    $api->group('/admin', static function (RouteGroup $admin): void {
+        $admin->get('/status', [ExampleController::class, 'example']);
+    });
+}, [AuthMiddleware::class]);
+```
+
+En este ejemplo, las rutas resultantes son `POST /api/v1/users` y `GET /api/v1/admin/status`. El middleware se acumula por nivel: primero el del grupo exterior, después el del subgrupo y, por último, el middleware que se pase como tercer argumento a la ruta. Los middleware deben implementar `RouteMiddlewareInterface` o PSR-15; también se pueden pasar sus nombres de clase. El `AuthMiddleware` del ejemplo solo agrega un usuario fijo a la solicitud: no realiza autenticación real.
+
+Los callbacks de los grupos se ejecutan inmediatamente al registrar las rutas; no se conservan ni se ejecutan por solicitud. Por ello, las closures son válidas para definir grupos aunque las rutas se compilen en caché. Los grupos no crean reglas especiales de coincidencia: cada ruta resultante se registra en el router igual que una ruta individual.
 
 Un handler `[Clase::class, 'método']` se instancia sin argumentos por defecto y recibe la solicitud PSR-7 y un array de parámetros. También se aceptan callables compatibles, salvo closures: `addRoute()` las rechaza incluso sin caché. La respuesta debe implementar `ResponseInterface`. Como las respuestas PSR-7 son inmutables, conserva el resultado de `withBody()`, `withHeader()`, etc. Si un handler retorna un valor que no implementa `ResponseInterface`, `Router::dispatch()` lanza `UnexpectedValueException`; `HttpRequestHandler` la convierte en una respuesta `500`.
 
@@ -120,7 +146,7 @@ $params = $request->getAttribute('route_params');
 
 Las rutas estáticas tienen prioridad sobre las dinámicas. La implementación actual del índice dinámico puede no encontrar rutas cuando sus prefijos estáticos se dividen en nodos anidados. El ejemplo usa `/{resource:users}/...` y `/{resource:files}/...` para compartir el mismo prefijo estático `/api/v1/`; prueba las coincidencias al agregar rutas. Los patrones dinámicos se insertan directamente en una expresión regular: los metacaracteres y el delimitador `#` no se escapan automáticamente.
 
-El router no registra `HEAD` ni `OPTIONS` automáticamente. Registra `HEAD` explícitamente si debe estar disponible: el ejemplo lo hace para sus rutas `GET` y elimina el cuerpo antes de emitir la respuesta. Si una ruta existe para otro método, el despacho produce `405` con `Allow`; si no existe, produce `404`. Para que la clase `NotFoundHttpException` cargue con el nombre de archivo actual, el ejemplo incluye `src/Exception/NotFoundException.php` explícitamente en `public/index.php`.
+El router no registra `HEAD` ni `OPTIONS` automáticamente. Registra `HEAD` explícitamente si debe estar disponible: el ejemplo lo hace para sus rutas `GET` y elimina el cuerpo antes de emitir la respuesta. Si una ruta existe para otro método, el despacho produce `405` con `Allow`; si no existe, produce `404`. La clase `NotFoundHttpException` está definida en `src/Exception/NotFoundException.php`, cuyo nombre no corresponde a PSR-4; los puntos de entrada que puedan despachar rutas inexistentes deben cargar ese archivo explícitamente, como hace el ejemplo `direct.php` anterior.
 
 ## Middleware e inyección de dependencias
 
@@ -191,4 +217,4 @@ El archivo de caché se ejecuta con `require`: mantenlo fuera de la raíz públi
 
 ## Respuestas de error
 
-`HttpRequestHandler::handle()` devuelve JSON con `Content-Type: application/problem+json` cuando `Accept` contiene `application/json` o `+json`, o la ruta comienza por `/api/`; en otros casos devuelve HTML. En producción oculta el detalle de excepciones no controladas. El ejemplo activa el detalle cuando `$_EN ['APP_ENV']` existe y no es `production`: no lo actives en un entorno público. `Router::dispatch()` usado directamente lanza las excepciones; corresponde a la aplicación capturarlas.
+`HttpRequestHandler::handle()` devuelve JSON con `Content-Type: application/problem+json` cuando `Accept` contiene `application/json` o `+json`, o la ruta comienza por `/api/`; en otros casos devuelve HTML. En producción oculta el detalle de excepciones no controladas. El ejemplo activa el detalle cuando `$_ENV['APP_ENV']` existe y no es `production`: no lo actives en un entorno público. `Router::dispatch()` usado directamente lanza las excepciones; corresponde a la aplicación capturarlas.

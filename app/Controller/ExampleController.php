@@ -1,4 +1,7 @@
-<?php declare(strict_types = 1);
+<?php
+
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use Psr\Http\Message\ResponseInterface;
@@ -10,7 +13,6 @@ class ExampleController
     {
         // Your logic here
         $responseFactory = new \Laminas\Diactoros\ResponseFactory();
-        $response = $responseFactory->createResponse();
-        return $response->withBody((new \Laminas\Diactoros\StreamFactory())->createStream('Hello World'));
+        return $responseFactory->createResponse()->withBody((new \Laminas\Diactoros\StreamFactory())->createStream('Hello World'));
     }
 }

@@ -32,7 +32,7 @@ final class RouteGroup
      * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
      * @return self El grupo de rutas actualizado.
      */
-    public function add(string $method, string $path, callable|array $handler, array $middlewares = []): self
+    public function addRoute(string $method, string $path, callable|array $handler, array $middlewares = []): self
     {
         $fullPath = $this->normalizePath($this->prefix . '/' . ltrim($path, '/'));
         $this->router->addRoute(
@@ -55,7 +55,7 @@ final class RouteGroup
      */
     public function get(string $path, callable|array $handler, array $middlewares = []): self
     {
-        return $this->add('GET', $path, $handler, $middlewares);
+        return $this->addRoute('GET', $path, $handler, $middlewares);
     }
 
     /**
@@ -68,7 +68,7 @@ final class RouteGroup
      */
     public function post(string $path, callable|array $handler, array $middlewares = []): self
     {
-        return $this->add('POST', $path, $handler, $middlewares);
+        return $this->addRoute('POST', $path, $handler, $middlewares);
     }
 
     /**

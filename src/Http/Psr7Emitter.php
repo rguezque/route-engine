@@ -11,6 +11,7 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class Psr7Emitter
 {
+    /** Tamaño del chunk para la emisión del cuerpo de la respuesta. */
     private const int CHUNK_SIZE = 8192;
 
     /**
