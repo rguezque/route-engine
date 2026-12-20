@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
+use UnexpectedValueException;
 
 /**
  * Router MVC liviano, extensible y cacheable con Radix/Trie y pipeline híbrido PSR-15.
@@ -180,6 +181,7 @@ final class Router
      * 
      * @throws MethodNotAllowedHttpException
      * @throws NotFoundHttpException
+     * @throws UnexpectedValueException Si el handler no devuelve una respuesta PSR-7.
      * @param ServerRequestInterface $request
      * @return ResponseInterface
      */
@@ -225,6 +227,7 @@ final class Router
      * @param ServerRequestInterface $request
      * @param array<string, string> $params
      * @return ResponseInterface
+     * @throws UnexpectedValueException Si el handler no devuelve una respuesta PSR-7.
      */
     private function invokeHandler(mixed $handler, ServerRequestInterface $request, array $params): ResponseInterface
     {
@@ -234,16 +237,20 @@ final class Router
                 ? ($this->containerResolver)($controllerClass)
                 : new $controllerClass();
 
-            /** @var ResponseInterface $response */
-            return $controller->{$action}($request, $params);
+            $response = $controller->{$action}($request, $params);
+        } elseif (is_callable($handler)) {
+            $response = $handler($request, $params);
+        } else {
+            throw new RuntimeException('Handler de ruta inválido.');
         }
 
-        if (is_callable($handler)) {
-            /** @var ResponseInterface $response */
-            return $handler($request, $params);
+        if (!$response instanceof ResponseInterface) {
+            throw new UnexpectedValueException(
+                'El handler de la ruta debe devolver una instancia de ResponseInterface; recibió ' . get_debug_type($response) . '.',
+            );
         }
 
-        throw new RuntimeException('Handler de ruta inválido.');
+        return $response;
     }
 
     /**

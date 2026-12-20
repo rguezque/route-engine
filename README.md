@@ -76,7 +76,9 @@ recibe la solicitud PSR-7 y un array de parámetros. También se aceptan
 callables compatibles, salvo closures: `addRoute()` las rechaza incluso sin
 caché. La respuesta debe implementar `ResponseInterface`. Como las respuestas
 PSR-7 son inmutables, conserva el resultado de `withBody()`, `withHeader()`,
-etc.
+etc. Si un handler retorna un valor que no implementa `ResponseInterface`,
+`Router::dispatch()` lanza `UnexpectedValueException`; `FrontController` la
+convierte en una respuesta `500`.
 
 Los parámetros también están disponibles como atributos de la solicitud, tanto
 individualmente como en `route_params`:
