@@ -15,13 +15,15 @@ $cacheFile = __DIR__ . '/../var/cache/routes.cache.php';
 $routesFile = __DIR__ . '/../routes/web.php';
 
 $router = new Router(
-    cacheFile: $cacheFile,
-    routeDefinitionsFile: $routesFile,
+    cacheFile: $cacheFile, // Archivo de caché de rutas.
+    routeDefinitionsFile: $routesFile, // Archivo de definición de rutas cuya fecha de modificación se compara con la caché.
     //containerResolver: static fn(string $class): object => $container->get($class),
 );
 
 $router->addRoute('GET', '/', [\App\Controller\ExampleController::class, 'example']);
 
+// Cargar las rutas desde el archivo de definición si no se cargaron desde la caché.
+// Si no se cargaron desde la caché, se requiere el archivo de definición de rutas y se compila la caché.
 if (!$router->isLoadedFromCache()) {
     require $routesFile;
     $router->compileCache($cacheFile);
@@ -47,6 +49,7 @@ $requestHandler = new HttpRequestHandler(
 
 $response = $requestHandler->handle($request);
 
+// Manejar solicitudes HEAD devolviendo una respuesta sin cuerpo.
 if (strtoupper($request->getMethod()) === 'HEAD') {
     $response = $response->withBody($streamFactory->createStream(''));
 }
