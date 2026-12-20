@@ -51,18 +51,21 @@ agrega un usuario fijo y **no autentica** solicitudes.
 - `RouteGroup` agrega prefijos y middleware a rutas y subgrupos.
 - `HybridMiddlewarePipelineTrait` ejecuta middleware nativo o PSR-15;
   `Psr15RequestHandlerAdapter` adapta el siguiente paso al contrato PSR-15.
-- `FrontController` transforma excepciones de despacho en respuestas HTTP y
+- `HttpRequestHandler` transforma excepciones de despacho en respuestas HTTP y
   agrega `X-Content-Type-Options: nosniff`. `Psr7Emitter` emite respuestas PSR-7;
-  el ejemplo usa `FrontController::handle()` y el `SapiEmitter` de Laminas.
+  el ejemplo usa `HttpRequestHandler::handle()` y el `SapiEmitter` de Laminas.
 - `HttpDispatchException`, `MethodNotAllowedHttpException` y
   `NotFoundHttpException` representan errores HTTP; `RouteMiddlewareInterface`
   define el contrato de middleware nativo.
 
-## Uso del router sin FrontController
+Si usabas `Core\Routing\FrontController`, actualiza la importación y la
+instanciación a `Core\Routing\HttpRequestHandler`.
+
+## Uso del router sin HttpRequestHandler
 
 Como alternativa a `public/index.php`, guarda este ejemplo como
 `public/direct.php`. Registra una ruta, despacha la solicitud y emite la
-respuesta sin usar `FrontController`:
+respuesta sin usar `HttpRequestHandler`:
 
 ```php
 <?php
@@ -140,7 +143,7 @@ callables compatibles, salvo closures: `addRoute()` las rechaza incluso sin
 caché. La respuesta debe implementar `ResponseInterface`. Como las respuestas
 PSR-7 son inmutables, conserva el resultado de `withBody()`, `withHeader()`,
 etc. Si un handler retorna un valor que no implementa `ResponseInterface`,
-`Router::dispatch()` lanza `UnexpectedValueException`; `FrontController` la
+`Router::dispatch()` lanza `UnexpectedValueException`; `HttpRequestHandler` la
 convierte en una respuesta `500`.
 
 Los parámetros también están disponibles como atributos de la solicitud, tanto
@@ -281,7 +284,7 @@ confiables. No cargues cachés recibidas de fuentes no confiables.
 
 ## Respuestas de error
 
-`FrontController::handle()` devuelve JSON con `Content-Type:
+`HttpRequestHandler::handle()` devuelve JSON con `Content-Type:
 application/problem+json` cuando `Accept` contiene `application/json` o
 `+json`, o la ruta comienza por `/api/`; en otros casos devuelve HTML. En
 producción oculta el detalle de excepciones no controladas. El ejemplo activa

@@ -16,12 +16,12 @@ use Psr\Http\Message\StreamFactoryInterface;
 use Throwable;
 
 /**
- * Front Controller MVC encargado de despachar el router, normalizar 404/405 y emitir PSR-7.
+ * Despacha solicitudes, convierte errores en respuestas HTTP y puede emitirlas.
  */
-final class FrontController
+final class HttpRequestHandler
 {
     /**
-     * Constructor del Front Controller.
+     * Constructor del manejador de solicitudes HTTP.
      *
      * @param Router $router
      * @param ResponseFactoryInterface $responseFactory
@@ -62,7 +62,7 @@ final class FrontController
     }
 
     /**
-     * Ejecuta el front controller, manejando la solicitud y emitiendo la respuesta.
+     * Maneja la solicitud y emite la respuesta.
      * 
      * @param ServerRequestInterface $request
      * @return void

@@ -1,6 +1,6 @@
 <?php declare(strict_types = 1);
 
-use Core\Routing\FrontController;
+use Core\Routing\HttpRequestHandler;
 use Core\Routing\Router;
 use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequestFactory;
@@ -38,14 +38,14 @@ $request = ServerRequestFactory::fromGlobals(
 $responseFactory = new ResponseFactory();
 $streamFactory = new StreamFactory();
 
-$frontController = new FrontController(
+$requestHandler = new HttpRequestHandler(
     router: $router,
     responseFactory: $responseFactory,
     streamFactory: $streamFactory,
     debug: ($_ENV['APP_ENV'] ?? 'production') !== 'production',
 );
 
-$response = $frontController->handle($request);
+$response = $requestHandler->handle($request);
 
 if (strtoupper($request->getMethod()) === 'HEAD') {
     $response = $response->withBody($streamFactory->createStream(''));
