@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Core\Routing;
 
+use Core\Exception\DuplicityException;
 use Core\Exception\MethodNotAllowedHttpException;
 use Core\Exception\NotFoundHttpException;
 use Closure;
@@ -119,6 +120,7 @@ final class Router
      * @param array{0: class-string, 1: string}|callable $handler
      * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      * @return self
+     * @throws DuplicityException Si ya se registró el mismo patrón para el mismo método HTTP.
      */
     public function addRoute(string $method, string $path, callable|array $handler, array $middlewares = []): self
     {

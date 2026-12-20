@@ -110,6 +110,8 @@ $router->get('/users/{id:\d+}', [UserController::class, 'show']);
 $router->addRoute('HEAD', '/users/{id:\d+}', [UserController::class, 'show']);
 ```
 
+Registrar otra vez el mismo método y patrón de ruta normalizado lanza `Core\Exception\DuplicityException`. El método se compara sin distinguir mayúsculas y se normalizan las barras iniciales y finales; la misma ruta con otro método HTTP sí se permite.
+
 ### Grupos y subgrupos
 
 Usa `$router->group($prefijo, $callback, $middlewares)` para registrar varias rutas con un prefijo común y middleware compartido. El callback recibe un `RouteGroup`; dentro de él se pueden declarar rutas con `get()`, `post()` o `addRoute()`, y crear subgrupos con `group()`. Los prefijos se concatenan y normalizan, por lo que las barras iniciales y finales son opcionales:

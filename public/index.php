@@ -21,10 +21,8 @@ $router = new Router(
     //containerResolver: static fn(string $class): object => $container->get($class),
 );
 
-$router->addRoute(HttpMethod::GET, '/', [\App\Controller\ExampleController::class, 'example']);
-
 // Cargar las rutas desde el archivo de definición si no se cargaron desde la caché.
-// Si no se cargaron desde la caché, se requiere el archivo de definición de rutas y se compila la caché.
+// Esto cubre tanto una caché ausente como una que Router considera obsoleta.
 if (!$router->isLoadedFromCache()) {
     require $routesFile;
     $router->compileCache($cacheFile);

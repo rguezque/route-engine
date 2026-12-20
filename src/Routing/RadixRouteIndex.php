@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Core\Routing;
 
+use Core\Exception\DuplicityException;
+
 /**
  * Índice híbrido por método HTTP: O(1) en rutas estáticas + Radix/Trie para dinámicas.
  */
@@ -29,6 +31,10 @@ final class RadixRouteIndex
         $method = $route->method;
 
         if (!str_contains($route->pattern, '{')) {
+            if (isset($this->staticRoutes[$method][$route->pattern])) {
+                throw new DuplicityException($method, $route->pattern);
+            }
+
             $this->staticRoutes[$method][$route->pattern] = $route;
             return;
         }
@@ -140,7 +146,7 @@ final class RadixRouteIndex
     private function insertIntoNode(RadixNode $node, string $key, RouteDefinition $route): void
     {
         if ($key === '') {
-            $node->routes[] = $route;
+            $this->appendRoute($node->routes, $route);
             $this->sortRoutesBySpecificity($node->routes);
             return;
         }
@@ -167,12 +173,14 @@ final class RadixRouteIndex
             );
 
             if ($suffixNew === '') {
-                $splitNode->routes[] = $route;
+                $this->appendRoute($splitNode->routes, $route);
                 $this->sortRoutesBySpecificity($splitNode->routes);
             } else {
+                $routes = [];
+                $this->appendRoute($routes, $route);
                 $splitNode->children[$suffixNew] = new RadixNode(
                     prefix: $suffixNew,
-                    routes: [$route],
+                    routes: $routes,
                     children: [],
                 );
             }
@@ -182,7 +190,25 @@ final class RadixRouteIndex
             return;
         }
 
-        $node->children[$key] = new RadixNode(prefix: $key, routes: [$route], children: []);
+        $routes = [];
+        $this->appendRoute($routes, $route);
+        $node->children[$key] = new RadixNode(prefix: $key, routes: $routes, children: []);
+    }
+
+    /**
+     * Agrega una definición al nodo y rechaza duplicados del mismo método y patrón.
+     *
+     * @param array<int, RouteDefinition> $routes
+     */
+    private function appendRoute(array &$routes, RouteDefinition $route): void
+    {
+        foreach ($routes as $registeredRoute) {
+            if ($registeredRoute->method === $route->method && $registeredRoute->pattern === $route->pattern) {
+                throw new DuplicityException($route->method, $route->pattern);
+            }
+        }
+
+        $routes[] = $route;
     }
 
     /**

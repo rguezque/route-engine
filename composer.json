@@ -25,5 +25,11 @@
         "psr/http-factory": "^1.1",
         "laminas/laminas-diactoros": "^3.10",
         "laminas/laminas-httphandlerrunner": "^2.15"
+    },
+    "scripts": {
+        "dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "php -S localhost:8000 -t public"
+        ]
     }
 }
