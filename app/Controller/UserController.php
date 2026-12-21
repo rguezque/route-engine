@@ -78,9 +78,10 @@ final class UserController
      * POST /api/v1/users
      *
      * @param ServerRequestInterface $request
+     * @param array<string, string> $params
      * @return ResponseInterface
      */
-    public function store(ServerRequestInterface $request): ResponseInterface
+    public function store(ServerRequestInterface $request, array $params = []): ResponseInterface
     {
         $rawBody = (string) $request->getBody();
         /** @var array<string, mixed>|null $payload */

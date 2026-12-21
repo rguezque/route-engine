@@ -12,6 +12,11 @@ require __DIR__ . '/../vendor/autoload.php';
 
 date_default_timezone_set('America/Mexico_City');
 
+function env(string $key, mixed $default = null): mixed
+{
+    return $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key) ?: $default;
+}
+
 $cacheFile = __DIR__ . '/../var/cache/routes.cache.php';
 $routesFile = __DIR__ . '/../routes/web.php';
 
@@ -39,11 +44,13 @@ $request = ServerRequestFactory::fromGlobals(
 $responseFactory = new ResponseFactory();
 $streamFactory = new StreamFactory();
 
+$appEnv = env('APP_ENV', 'production');
+
 $requestHandler = new HttpRequestHandler(
     router: $router,
     responseFactory: $responseFactory,
     streamFactory: $streamFactory,
-    debug: ($_ENV['APP_ENV'] ?? 'production') !== 'production',
+    debug: $appEnv !== 'production',
 );
 
 $response = $requestHandler->handle($request);

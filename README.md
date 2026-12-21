@@ -92,7 +92,8 @@ try {
 }
 
 $response = $response->withHeader('X-Content-Type-Options', 'nosniff');
-(new Psr7Emitter())->emit($response, strtoupper($request->getMethod()) === 'HEAD');
+$isHead = strtoupper($request->getMethod()) === 'HEAD';
+(new Psr7Emitter())->emit($response, $isHead);
 ```
 
 Inícialo con `php -S 127.0.0.1:8000 -t public public/direct.php`. `GET /` responde `Hello World`, una ruta desconocida devuelve `404` y `POST /` devuelve `405` con la cabecera `Allow`. La carga explícita de `NotFoundException.php` es necesaria porque la clase `NotFoundHttpException` está en un archivo con otro nombre y no se resuelve con el autoloader PSR-4 del proyecto.
@@ -113,6 +114,8 @@ $router->addRoute('HEAD', '/users/{id:\d+}', [UserController::class, 'show']);
 Registrar otra vez el mismo método y patrón de ruta normalizado lanza `Core\Exception\DuplicityException`. El método se compara sin distinguir mayúsculas y se normalizan las barras iniciales y finales; la misma ruta con otro método HTTP sí se permite.
 
 `addRoute()` también acepta una lista de métodos para registrar el mismo patrón y handler más de una vez, una vez por método. Cada método se registra por separado y debe ser único para ese patrón; los middlewares especificados se aplican a todas esas rutas.
+
+Cada controlador recibe un objeto `ServerRequestInterface` y un `array` con los parámetros de la ruta. Si la ruta no tiene parámetros nombrados, el array llega vacío.
 
 ### Grupos y subgrupos
 
