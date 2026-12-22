@@ -1,7 +1,11 @@
 {
     "name": "rguezque/route-engine",
     "description": "A simple router implementation for PHP",
-    "type": "library",
+    "keywords": [
+        "router",
+        "php",
+        "routing"
+    ],
     "license": "MIT",
     "authors": [
         {
