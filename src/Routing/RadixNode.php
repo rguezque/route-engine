@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace RouteEngine\Routing;
 
 /**
  * Nodo serializable de un árbol de prefijos (Radix/Trie) para rutas dinámicas.

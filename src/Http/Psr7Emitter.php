@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Http;
+namespace RouteEngine\Http;
 
 use Psr\Http\Message\ResponseInterface;
 
@@ -19,9 +19,7 @@ final class Psr7Emitter
      *
      * @param int $chunkSize Tamaño del chunk para la emisión del cuerpo de la respuesta.
      */
-    public function __construct(private int $chunkSize = self::CHUNK_SIZE)
-    {
-    }
+    public function __construct(private int $chunkSize = self::CHUNK_SIZE) {}
 
     /**
      * Emite la respuesta HTTP incluyendo cabeceras, línea de estado y cuerpo.

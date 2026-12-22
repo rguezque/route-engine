@@ -1,4 +1,4 @@
-# Gemini Router
+# Route Engine
 
 Router HTTP para PHP con mensajes PSR-7, fábricas PSR-17, middleware nativo o PSR-15 y caché de rutas compilada. El proyecto incluye una aplicación de ejemplo basada en Laminas Diactoros.
 
@@ -49,12 +49,12 @@ La raíz devuelve `Hello World`. El ejemplo de usuario devuelve JSON; el POST re
 declare(strict_types=1);
 
 use App\Controller\ExampleController;
-use Core\Exception\HttpDispatchException;
-use Core\Http\ResponseFactory;
-use Core\Http\ServerRequestFactory;
-use Core\Http\StreamFactory;
-use Core\Http\Psr7Emitter;
-use Core\Routing\Router;
+use RouteEngine\Exception\HttpDispatchException;
+use RouteEngine\Http\ResponseFactory;
+use RouteEngine\Http\ServerRequestFactory;
+use RouteEngine\Http\StreamFactory;
+use RouteEngine\Http\Psr7Emitter;
+use RouteEngine\Routing\Router;
 
 require __DIR__ . '/../vendor/autoload.php';
 // El nombre de este archivo no coincide con el de la clase PSR-4.
@@ -113,7 +113,7 @@ $router->addRoute(['GET', 'POST'], '/users/{id:\d+}', [UserController::class, 's
 $router->addRoute('HEAD', '/users/{id:\d+}', [UserController::class, 'show']);
 ```
 
-Registrar otra vez el mismo método y patrón de ruta normalizado lanza `Core\Exception\DuplicityException`. El método se compara sin distinguir mayúsculas y se normalizan las barras iniciales y finales; la misma ruta con otro método HTTP sí se permite.
+Registrar otra vez el mismo método y patrón de ruta normalizado lanza `RouteEngine\Exception\DuplicityException`. El método se compara sin distinguir mayúsculas y se normalizan las barras iniciales y finales; la misma ruta con otro método HTTP sí se permite.
 
 `addRoute()` también acepta una lista de métodos para registrar el mismo patrón y handler más de una vez, una vez por método. Cada método se registra por separado y debe ser único para ese patrón; los middlewares especificados se aplican a todas esas rutas.
 
@@ -127,7 +127,7 @@ Usa `$router->group($prefijo, $callback, $middlewares)` para registrar varias ru
 use App\Controller\ExampleController;
 use App\Controller\UserController;
 use App\Middleware\AuthMiddleware;
-use Core\Routing\RouteGroup;
+use RouteEngine\Routing\RouteGroup;
 
 $router->group('/api/v1', static function (RouteGroup $api): void {
     $api->post('/users', [UserController::class, 'store']);
@@ -159,12 +159,12 @@ El router no registra `HEAD` ni `OPTIONS` automáticamente. Registra `HEAD` expl
 
 ## Middleware e inyección de dependencias
 
-Un middleware nativo implementa `Core\Contract\RouteMiddlewareInterface::process(ServerRequestInterface $request, callable $next): ResponseInterface`. También se admite `Psr\Http\Server\MiddlewareInterface`. Se pueden registrar globalmente con `$router->useMiddleware(...)`, en grupos o en rutas individuales. En el despacho se ejecutan primero los globales, después los del grupo y de la ruta, en su orden de registro; cada uno puede continuar con el siguiente o devolver una respuesta directamente.
+Un middleware nativo implementa `RouteEngine\Contract\RouteMiddlewareInterface::process(ServerRequestInterface $request, callable $next): ResponseInterface`. También se admite `Psr\Http\Server\MiddlewareInterface`. Se pueden registrar globalmente con `$router->useMiddleware(...)`, en grupos o en rutas individuales. En el despacho se ejecutan primero los globales, después los del grupo y de la ruta, en su orden de registro; cada uno puede continuar con el siguiente o devolver una respuesta directamente.
 
 Para permitir dependencias en constructores, proporciona un resolver al crear el router:
 
 ```php
-$router = new \Core\Routing\Router(
+$router = new \RouteEngine\Routing\Router(
     containerResolver: static fn(string $class): object => $container->get($class),
 );
 ```
@@ -182,7 +182,7 @@ Desde la raíz, después de instalar dependencias y registrar todas las rutas:
 ```bash
 php -r '
 require "vendor/autoload.php";
-$router = new \Core\Routing\Router();
+$router = new \RouteEngine\Routing\Router();
 require "routes/web.php";
 $router->compileCache(__DIR__ . "/var/cache/routes.cache.php");
 '
@@ -196,7 +196,7 @@ Para comprobar que la aplicación la considera válida:
 ```bash
 php -r '
 require "vendor/autoload.php";
-$router = new \Core\Routing\Router(
+$router = new \RouteEngine\Routing\Router(
     cacheFile: __DIR__ . "/var/cache/routes.cache.php",
     routeDefinitionsFile: __DIR__ . "/routes/web.php",
 );

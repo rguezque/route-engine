@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace RouteEngine\Routing;
 
-use Core\Exception\DuplicityException;
+use RouteEngine\Exception\DuplicityException;
 
 /**
  * Índice híbrido por método HTTP: O(1) en rutas estáticas + Radix/Trie para dinámicas.

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace RouteEngine\Routing;
 
-use Core\Contract\RouteMiddlewareInterface;
+use RouteEngine\Contract\RouteMiddlewareInterface;
 use Psr\Http\Server\MiddlewareInterface;
-use Core\Routing\Psr15RequestHandlerAdapter;
+use RouteEngine\Routing\Psr15RequestHandlerAdapter;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;

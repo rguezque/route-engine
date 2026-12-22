@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace RouteEngine\Routing;
 
 
 /**
@@ -15,7 +15,7 @@ final class RouteGroup
      * Inicializa el grupo con un router, un prefijo y middlewares opcionales.
      * @param Router $router El router asociado al grupo.
      * @param string $prefix El prefijo de las rutas del grupo.
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables al grupo.
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables al grupo.
      */
     public function __construct(
         private readonly Router $router,
@@ -29,7 +29,7 @@ final class RouteGroup
      * @param string|array<int, string> $method Método HTTP o lista de métodos HTTP.
      * @param string $path El path de la ruta.
      * @param array{0: class-string, 1: string}|callable $handler El handler de la ruta.
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
      * @return self El grupo de rutas actualizado.
      */
     public function addRoute(string|array $method, string $path, callable|array $handler, array $middlewares = []): self
@@ -50,7 +50,7 @@ final class RouteGroup
      * 
      * @param string $path El path de la ruta.
      * @param array{0: class-string, 1: string}|callable $handler El handler de la ruta.
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
      * @return self El grupo de rutas actualizado.
      */
     public function get(string $path, callable|array $handler, array $middlewares = []): self
@@ -63,7 +63,7 @@ final class RouteGroup
      * 
      * @param string $path El path de la ruta.
      * @param array{0: class-string, 1: string}|callable $handler El handler de la ruta.
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables a la ruta.
      * @return self El grupo de rutas actualizado.
      */
     public function post(string $path, callable|array $handler, array $middlewares = []): self
@@ -76,7 +76,7 @@ final class RouteGroup
      * 
      * @param string $prefix El prefijo del subgrupo de rutas.
      * @param callable(RouteGroup): void $callback El callback que define las rutas del subgrupo.
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables al subgrupo.
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables al subgrupo.
      * @return self El grupo de rutas actualizado.
      */
     public function group(string $prefix, callable $callback, array $middlewares = []): self

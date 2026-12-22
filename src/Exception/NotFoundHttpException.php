@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Exception;
+namespace RouteEngine\Exception;
 
 use Throwable;
 

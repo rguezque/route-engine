@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Core\Http\ResponseFactory;
-use Core\Http\StreamFactory;
+use RouteEngine\Http\ResponseFactory;
+use RouteEngine\Http\StreamFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

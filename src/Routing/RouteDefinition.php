@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace RouteEngine\Routing;
 
 /**
  * Definición inmutable de una ruta compilada.
@@ -17,7 +17,7 @@ final readonly class RouteDefinition
      * @param string $regex
      * @param array<int, string> $paramNames
      * @param array{0: class-string, 1: string}|callable $handler
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      * @param int $specificity
      */
     public function __construct(

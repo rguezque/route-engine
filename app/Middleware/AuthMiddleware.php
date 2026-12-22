@@ -2,7 +2,7 @@
 
 namespace App\Middleware;
 
-use Core\Contract\RouteMiddlewareInterface;
+use RouteEngine\Contract\RouteMiddlewareInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
 

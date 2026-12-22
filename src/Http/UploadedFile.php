@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Http;
+namespace RouteEngine\Http;
 
 use Psr\Http\Message\StreamInterface;
 use Psr\Http\Message\UploadedFileInterface;

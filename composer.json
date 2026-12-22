@@ -1,5 +1,5 @@
 {
-    "name": "rguezque/gemini-router",
+    "name": "rguezque/route-engine",
     "description": "A simple router implementation for PHP",
     "type": "library",
     "license": "MIT",
@@ -8,12 +8,17 @@
             "name": "Luis Rodriguez",
             "email": "rguezque@gmail.com",
             "role": "Developer",
-            "homepage": "https://github.com/rguezque/gemini-router"
+            "homepage": "https://github.com/rguezque/route-engine"
         }
     ],
     "autoload": {
         "psr-4": {
-            "Core\\": "src/",
+            "RouteEngine\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "RouteEngine\\": "src/",
             "App\\": "app/"
         }
     },

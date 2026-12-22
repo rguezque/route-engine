@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Core\Http;
+namespace RouteEngine\Http;
 
 use InvalidArgumentException;
 use Psr\Http\Message\StreamInterface;

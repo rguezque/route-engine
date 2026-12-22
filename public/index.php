@@ -1,11 +1,11 @@
 <?php declare(strict_types = 1);
 
-use Core\Http\HttpMethod;
-use Core\Http\HttpRequestHandler;
-use Core\Routing\Router;
-use Core\Http\ResponseFactory;
-use Core\Http\ServerRequestFactory;
-use Core\Http\StreamFactory;
+use RouteEngine\Http\HttpMethod;
+use RouteEngine\Http\HttpRequestHandler;
+use RouteEngine\Routing\Router;
+use RouteEngine\Http\ResponseFactory;
+use RouteEngine\Http\ServerRequestFactory;
+use RouteEngine\Http\StreamFactory;
 use Laminas\HttpHandlerRunner\Emitter\SapiEmitter;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -58,4 +58,4 @@ $response = $requestHandler->handle($request);
 // Manejar solicitudes HEAD devolviendo una respuesta sin cuerpo.
 $isHead = strtoupper($request->getMethod()) === HttpMethod::HEAD;
 
-(new \Core\Http\Psr7Emitter())->emit($response, $isHead);
+(new \RouteEngine\Http\Psr7Emitter())->emit($response, $isHead);

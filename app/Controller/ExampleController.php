@@ -13,7 +13,7 @@ class ExampleController
     {
         // Your logic here
         $name = $params['name'] ?? 'World';
-        $responseFactory = new \Core\Http\ResponseFactory();
-        return $responseFactory->createResponse()->withBody((new \Core\Http\StreamFactory())->createStream("Hello $name"));
+        $responseFactory = new \RouteEngine\Http\ResponseFactory();
+        return $responseFactory->createResponse()->withBody((new \RouteEngine\Http\StreamFactory())->createStream("Hello $name"));
     }
 }

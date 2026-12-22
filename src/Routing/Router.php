@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Core\Routing;
+namespace RouteEngine\Routing;
 
-use Core\Exception\DuplicityException;
-use Core\Exception\MethodNotAllowedHttpException;
-use Core\Exception\NotFoundHttpException;
+use RouteEngine\Exception\DuplicityException;
+use RouteEngine\Exception\MethodNotAllowedHttpException;
+use RouteEngine\Exception\NotFoundHttpException;
 use Closure;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -25,7 +25,7 @@ final class Router
     /** @var RadixRouteIndex Índice de rutas. */
     private RadixRouteIndex $routeIndex;
 
-    /** @var array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> */
+    /** @var array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> */
     private array $globalMiddlewares = [];
 
     /** @var bool Indica si las rutas se cargaron desde la caché. */
@@ -64,7 +64,7 @@ final class Router
     /**
      * Registra un middleware global que se aplicará a todas las rutas.
      * 
-     * @param \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string $middleware
+     * @param \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string $middleware
      * @return self
      */
     public function useMiddleware(object|string $middleware): self
@@ -78,7 +78,7 @@ final class Router
      *
      * @param string $prefix
      * @param callable(RouteGroup): void $callback
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      * @return self
      */
     public function group(string $prefix, callable $callback, array $middlewares = []): self
@@ -93,7 +93,7 @@ final class Router
      * 
      * @param string $path
      * @param array{0: class-string, 1: string}|callable $handler
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      */
     public function get(string $path, callable|array $handler, array $middlewares = []): self
     {
@@ -105,7 +105,7 @@ final class Router
      * 
      * @param string $path
      * @param array{0: class-string, 1: string}|callable $handler
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      */
     public function post(string $path, callable|array $handler, array $middlewares = []): self
     {
@@ -118,7 +118,7 @@ final class Router
      * @param string|array<int, string> $method Método HTTP o lista de métodos HTTP.
      * @param string $path
      * @param array{0: class-string, 1: string}|callable $handler
-     * @param array<int, \Core\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
+     * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      * @return self
      * @throws DuplicityException Si ya se registró el mismo patrón para el mismo método HTTP.
      */

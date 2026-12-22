@@ -6,10 +6,10 @@ declare(strict_types=1);
 use App\Controller\ExampleController;
 use App\Controller\UserController;
 use App\Middleware\AuthMiddleware;
-use Core\Http\HttpMethod;
-use Core\Routing\RouteGroup;
+use RouteEngine\Http\HttpMethod;
+use RouteEngine\Routing\RouteGroup;
 
-/** @var \Core\Routing\Router $router */
+/** @var \RouteEngine\Routing\Router $router */
 
 $router->get('/', [ExampleController::class, 'example']);
 $router->addRoute(HttpMethod::HEAD, '/', [ExampleController::class, 'example']);

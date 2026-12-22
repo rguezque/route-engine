@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Core\Http;
+namespace RouteEngine\Http;
 
-use Core\Exception\HttpDispatchException;
-use Core\Exception\MethodNotAllowedHttpException;
-use Core\Exception\NotFoundHttpException;
-use Core\Routing\Router;
+use RouteEngine\Exception\HttpDispatchException;
+use RouteEngine\Exception\MethodNotAllowedHttpException;
+use RouteEngine\Exception\NotFoundHttpException;
+use RouteEngine\Routing\Router;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
