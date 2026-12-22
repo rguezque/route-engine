@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use Laminas\Diactoros\ResponseFactory;
-use Laminas\Diactoros\StreamFactory;
+use Core\Http\ResponseFactory;
+use Core\Http\StreamFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 

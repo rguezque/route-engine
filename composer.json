@@ -22,14 +22,12 @@
         "psr/http-message": "^2.0",
         "psr/http-server-middleware": "^1.0",
         "psr/http-server-handler": "^1.0",
-        "psr/http-factory": "^1.1",
-        "laminas/laminas-diactoros": "^3.10",
-        "laminas/laminas-httphandlerrunner": "^2.15"
+        "psr/http-factory": "^1.1"
     },
     "scripts": {
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "php -S localhost:8000 -t public"
+            "php -S localhost:8100 -t public"
         ]
     }
 }

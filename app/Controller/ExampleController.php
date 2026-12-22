@@ -13,7 +13,7 @@ class ExampleController
     {
         // Your logic here
         $name = $params['name'] ?? 'World';
-        $responseFactory = new \Laminas\Diactoros\ResponseFactory();
-        return $responseFactory->createResponse()->withBody((new \Laminas\Diactoros\StreamFactory())->createStream("Hello $name"));
+        $responseFactory = new \Core\Http\ResponseFactory();
+        return $responseFactory->createResponse()->withBody((new \Core\Http\StreamFactory())->createStream("Hello $name"));
     }
 }

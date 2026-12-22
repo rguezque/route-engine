@@ -3,9 +3,9 @@
 use Core\Http\HttpMethod;
 use Core\Http\HttpRequestHandler;
 use Core\Routing\Router;
-use Laminas\Diactoros\ResponseFactory;
-use Laminas\Diactoros\ServerRequestFactory;
-use Laminas\Diactoros\StreamFactory;
+use Core\Http\ResponseFactory;
+use Core\Http\ServerRequestFactory;
+use Core\Http\StreamFactory;
 use Laminas\HttpHandlerRunner\Emitter\SapiEmitter;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -56,8 +56,6 @@ $requestHandler = new HttpRequestHandler(
 $response = $requestHandler->handle($request);
 
 // Manejar solicitudes HEAD devolviendo una respuesta sin cuerpo.
-if (strtoupper($request->getMethod()) === HttpMethod::HEAD) {
-    $response = $response->withBody($streamFactory->createStream(''));
-}
+$isHead = strtoupper($request->getMethod()) === HttpMethod::HEAD;
 
-(new SapiEmitter())->emit($response);
+(new \Core\Http\Psr7Emitter())->emit($response, $isHead);

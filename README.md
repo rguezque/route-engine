@@ -50,11 +50,11 @@ declare(strict_types=1);
 
 use App\Controller\ExampleController;
 use Core\Exception\HttpDispatchException;
+use Core\Http\ResponseFactory;
+use Core\Http\ServerRequestFactory;
+use Core\Http\StreamFactory;
 use Core\Http\Psr7Emitter;
 use Core\Routing\Router;
-use Laminas\Diactoros\ResponseFactory;
-use Laminas\Diactoros\ServerRequestFactory;
-use Laminas\Diactoros\StreamFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
 // El nombre de este archivo no coincide con el de la clase PSR-4.
@@ -92,6 +92,8 @@ try {
 }
 
 $response = $response->withHeader('X-Content-Type-Options', 'nosniff');
+
+// Manejar solicitudes HEAD devolviendo una respuesta sin cuerpo.
 $isHead = strtoupper($request->getMethod()) === 'HEAD';
 (new Psr7Emitter())->emit($response, $isHead);
 ```
