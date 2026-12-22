@@ -15,6 +15,15 @@ final class Psr7Emitter
     private const int CHUNK_SIZE = 8192;
 
     /**
+     * Constructor de la clase Psr7Emitter.
+     *
+     * @param int $chunkSize Tamaño del chunk para la emisión del cuerpo de la respuesta.
+     */
+    public function __construct(private int $chunkSize = self::CHUNK_SIZE)
+    {
+    }
+
+    /**
      * Emite la respuesta HTTP incluyendo cabeceras, línea de estado y cuerpo.
      * 
      * @param ResponseInterface $response La respuesta HTTP a emitir.
@@ -36,7 +45,7 @@ final class Psr7Emitter
         }
 
         while (!$body->eof()) {
-            $chunk = $body->read(self::CHUNK_SIZE);
+            $chunk = $body->read($this->chunkSize);
             if ($chunk === '') {
                 break;
             }
