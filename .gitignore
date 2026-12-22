@@ -2,3 +2,4 @@
 /var/
 /logs/
 .env
+composer.lock
