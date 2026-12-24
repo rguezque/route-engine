@@ -86,7 +86,7 @@ final class Router
      * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares
      * @return self
      */
-    public function group(string $prefix, callable $callback, array $middlewares = []): self
+    public function addGroup(string $prefix, callable $callback, array $middlewares = []): self
     {
         $group = new RouteGroup($this, $prefix, $middlewares);
         $callback($group);

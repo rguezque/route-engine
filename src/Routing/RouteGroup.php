@@ -79,7 +79,7 @@ final class RouteGroup
      * @param array<int, \RouteEngine\Contract\RouteMiddlewareInterface|\Psr\Http\Server\MiddlewareInterface|class-string> $middlewares Los middlewares aplicables al subgrupo.
      * @return self El grupo de rutas actualizado.
      */
-    public function group(string $prefix, callable $callback, array $middlewares = []): self
+    public function addGroup(string $prefix, callable $callback, array $middlewares = []): self
     {
         $fullPrefix = $this->normalizePath($this->prefix . '/' . ltrim($prefix, '/'));
         $subGroup = new self(

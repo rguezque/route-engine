@@ -140,10 +140,10 @@ Usa grupos para compartir un prefijo y middleware entre rutas. Los prefijos de s
 ```php
 use RouteEngine\Routing\RouteGroup;
 
-$router->group('/api/v1', static function (RouteGroup $api): void {
+$router->addGroup('/api/v1', static function (RouteGroup $api): void {
     $api->get('/resources/{id}', [ResourceController::class, 'show']);
 
-    $api->group('/admin', static function (RouteGroup $admin): void {
+    $api->addGroup('/admin', static function (RouteGroup $admin): void {
         $admin->post('/resources', [ResourceController::class, 'store']);
     });
 });
