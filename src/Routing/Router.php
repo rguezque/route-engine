@@ -31,23 +31,28 @@ final class Router
     /** @var bool Indica si las rutas se cargaron desde la caché. */
     private bool $loadedFromCache = false;
 
+    /** @var bool Indica si debe generarse la caché antes del primer despacho. */
+    private bool $cacheNeedsCompilation = false;
+
     /**
      * Constructor del router.
-     * Inicializa el índice de rutas y carga la caché si está disponible y es válida.
+     * Inicializa el índice de rutas y carga la caché si está disponible.
      * 
      * @param string|null $cacheFile La ruta al archivo de caché de rutas.
-     * @param string|null $routeDefinitionsFile Ruta al archivo de definición de rutas cuya fecha de modificación se compara con la caché.
      * @param callable(class-string): object|null $containerResolver La función que resuelve instancias de clases desde el contenedor.
      */
     public function __construct(
         private readonly ?string $cacheFile = null,
-        private readonly ?string $routeDefinitionsFile = null,
         private readonly mixed $containerResolver = null,
     ) {
         $this->routeIndex = new RadixRouteIndex();
 
-        if ($this->cacheFile !== null && $this->isCacheValid()) {
-            $this->loadCache($this->cacheFile);
+        if ($this->cacheFile !== null) {
+            if (is_file($this->cacheFile)) {
+                $this->loadCache($this->cacheFile);
+            } else {
+                $this->cacheNeedsCompilation = true;
+            }
         }
     }
 
@@ -205,8 +210,22 @@ final class Router
         $tmpFile = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
         $phpCode = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($payload, true) . ";\n";
 
-        file_put_contents($tmpFile, $phpCode, LOCK_EX);
-        rename($tmpFile, $path);
+        try {
+            if (file_put_contents($tmpFile, $phpCode, LOCK_EX) !== strlen($phpCode)) {
+                throw new RuntimeException("No se pudo escribir la caché de rutas: {$tmpFile}");
+            }
+            if (!rename($tmpFile, $path)) {
+                throw new RuntimeException("No se pudo guardar la caché de rutas: {$path}");
+            }
+        } finally {
+            if (is_file($tmpFile)) {
+                unlink($tmpFile);
+            }
+        }
+
+        if ($path === $this->cacheFile) {
+            $this->cacheNeedsCompilation = false;
+        }
     }
 
     /**
@@ -222,6 +241,10 @@ final class Router
      */
     public function dispatch(ServerRequestInterface $request): ResponseInterface
     {
+        if ($this->cacheNeedsCompilation) {
+            $this->compileCache();
+        }
+
         $method = strtoupper($request->getMethod());
         $uriPath = $this->normalizePath(rawurldecode($request->getUri()->getPath()));
 
@@ -336,22 +359,6 @@ final class Router
     {
         $trimmed = '/' . trim($path, '/');
         return $trimmed === '//' ? '/' : $trimmed;
-    }
-
-    /**
-     * Verifica si la caché de rutas es válida.
-     *
-     * @return bool Verdadero si la caché es válida, falso en caso contrario.
-     */
-    private function isCacheValid(): bool
-    {
-        if ($this->cacheFile === null || !is_file($this->cacheFile)) {
-            return false;
-        }
-        if ($this->routeDefinitionsFile !== null && is_file($this->routeDefinitionsFile)) {
-            return filemtime($this->cacheFile) >= filemtime($this->routeDefinitionsFile);
-        }
-        return true;
     }
 
     /**

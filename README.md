@@ -66,20 +66,14 @@ $cacheFile = __DIR__ . '/../var/cache/routes.cache.php';
 $routesFile = __DIR__ . '/../routes/web.php';
 
 $router = new Router(
-    // Archivo de caché de rutas.
-    cacheFile: $cacheFile, 
-    // Archivo de definición de rutas cuya fecha de modificación se compara con la caché.
-    routeDefinitionsFile: $routesFile, 
+    cacheFile: $cacheFile,
 );
 
-// Cargar las rutas desde el archivo de definición si no se cargaron desde la caché.
-// Esto cubre tanto una caché ausente como una que Router considera obsoleta.
+// Registrar todas las rutas solo cuando no se cargaron desde la caché.
 if (!$router->isLoadedFromCache()) {
     require $routesFile;
-    $router->compileCache($cacheFile);
+    $router->get('/resources/{id:\d+}', [ResourceController::class, 'show']);
 }
-
-$router->get('/resources/{id:\d+}', [ResourceController::class, 'show']);
 
 $request = ServerRequestFactory::fromGlobals();
 $handler = new HttpRequestHandler(
@@ -186,38 +180,34 @@ El resolver debe devolver una instancia válida de la clase solicitada. Sin reso
 
 ## Caché de rutas
 
-La caché almacena el índice compilado y el middleware global como un archivo PHP. No almacena respuestas ni el resolver de dependencias. Se carga al construir el router si el archivo existe y es válido; no se genera automáticamente.
+La caché almacena el índice compilado y el middleware global como un archivo PHP. No almacena respuestas ni el resolver de dependencias. Si se configura `cacheFile`, el router carga el archivo existente al construirse; si no existe, lo genera automáticamente al comenzar el primer `dispatch()`, incluso si la ruta solicitada no existe. Sin `cacheFile` no se genera automáticamente.
 
-Registra las mismas rutas y middleware globales que utilizará la aplicación y compila el router:
+Registra **todas** las rutas y el middleware global antes del primer despacho y solo cuando no se hayan cargado desde la caché. Los registros posteriores al primer despacho no se agregan automáticamente a la caché:
+
+```php
+$router = new Router(cacheFile: __DIR__ . '/../var/cache/routes.cache.php');
+
+if (!$router->isLoadedFromCache()) {
+    $router->useMiddleware(RequestLoggingMiddleware::class);
+    require __DIR__ . '/../routes/web.php';
+}
+
+// El primer dispatch genera la caché si no existía.
+$response = $router->dispatch($request);
+```
+
+La caché existente se considera vigente sin comprobar archivos fuente. Después de cambiar cualquier ruta o middleware guardado en ella, elimina el archivo de caché; una nueva instancia del router registrará las definiciones y lo regenerará en el siguiente despacho. Las instancias que ya cargaron rutas conservan su índice en memoria y deben reiniciarse. Si OPcache está configurado para no validar cambios, invalida también su caché o reinicia PHP al desplegar.
+
+También puedes generar o reemplazar la caché explícitamente, por ejemplo durante el despliegue, después de registrar todas las definiciones:
 
 ```php
 $router = new Router();
+$router->useMiddleware(RequestLoggingMiddleware::class);
 require __DIR__ . '/../routes/web.php';
-$router->useMiddleware(RequestLoggingMiddleware::class);
-$router->compileCache(__DIR__ . '/../var/cache/routes.php');
+$router->compileCache(__DIR__ . '/../var/cache/routes.cache.php');
 ```
 
-Para cargar y validar la caché en tiempo de ejecución, configura su ruta y opcionalmente el archivo de definiciones de rutas:
-
-```php
-$cacheFile = __DIR__ . '/../var/cache/routes.cache.php';
-$routesFile = __DIR__ . '/../routes/web.php';
-
-$router = new Router(
-    cacheFile: $cacheFile,
-    routeDefinitionsFile: $routesFile,
-);
-$router->useMiddleware(RequestLoggingMiddleware::class);
-
-if (!$router->isLoadedFromCache()) {
-    require $routesFile;
-    $router->compileCache($cacheFile);
-}
-```
-
-La validez se determina comparando la fecha de modificación de la caché con la del archivo indicado en `routeDefinitionsFile`. Solo se compara ese archivo; regenera la caché también cuando cambien otras fuentes que influyan en las rutas o middlewares. Si no se indica un archivo fuente, una caché existente se considera válida.
-
-Genera la caché durante el despliegue y verifica que el proceso de la aplicación la cargue correctamente. El directorio debe permitir escritura al proceso de compilación y lectura al servidor. Protege el archivo: se ejecuta mediante `require` y no debe poder modificarse por usuarios no confiables. Usa nombres de clase para handlers y middleware si necesitas caché; el formato no puede reconstruir cualquier instancia arbitraria de objeto.
+Para evitar que las solicitudes de un despliegue simultáneo regeneren versiones distintas, genera la caché durante el despliegue y verifica que la aplicación la cargue correctamente. Si se genera automáticamente, el proceso de la aplicación necesita permiso de escritura en el directorio; si se genera durante el despliegue, solo necesita lectura. Protege el archivo: se ejecuta mediante `require` y no debe poder modificarse por usuarios no confiables. Usa nombres de clase para handlers y middleware si necesitas caché; el formato no puede reconstruir cualquier instancia arbitraria de objeto.
 
 ## Características
 
