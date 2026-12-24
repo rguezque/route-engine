@@ -109,7 +109,7 @@ $requestHandler = new HttpRequestHandler(
 $response = $requestHandler->handle($request);
 
 // Manejar solicitudes HEAD devolviendo una respuesta sin cuerpo.
-$isHead = strtoupper($request->getMethod()) === HttpMethod::HEAD;
+$isHead = strtoupper($request->getMethod()) === 'HEAD';
 
 (new \RouteEngine\Http\Psr7Emitter())->emit($response, $isHead);
 ```
